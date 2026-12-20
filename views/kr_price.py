@@ -33,7 +33,8 @@ with left:
     row = sub[sub["model"] == model].iloc[0]
     base = float(row["base_price"])
     cc = float(row["cc"])
-    st.caption(f"차급 **{row['size_class']}** · 배기량 약 **{cc:,.0f}cc** · 시가표준액 기준가격 **{core.won(base)}**")
+    cc_txt = f"약 **{cc:,.0f}cc**" if row.get("cc_known", True) else "**260cc 초과**"
+    st.caption(f"차급 **{row['size_class']}** · 배기량 {cc_txt} · 시가표준액 기준가격 **{core.won(base)}**")
 
     y_lo = int(max(row["model_year_min"], core.KR_REF_YEAR - 15)) if pd.notna(row["model_year_min"]) else core.KR_REF_YEAR - 10
     y_lo = min(y_lo, core.KR_REF_YEAR - 1)
@@ -156,7 +157,7 @@ if res:
             tips.append(f"주행거리가 같은 연식 평균보다 많아 시세가 약 {core.won(abs(res['km_effect']))} 낮은 매물입니다.")
         if res["owner"] > 1:
             tips.append("소유주가 여러 번 바뀐 매물이니 이전 소유자의 사용 용도(배달 등)를 물어보세요.")
-        tips.append(f"1년만 지나도 약 {core.won(res['next_drop'])}가 빠진다는 점도 협상 카드가 됩니다.")
+        tips.append(f"1년만 지나도 약 {core.won(res['next_drop'])}이 빠진다는 점도 협상 카드가 됩니다.")
         tips.append("현장 점검: 체인·스프로킷, 타이어 제조연월, 시동 소리, 프레임·포크 휘어짐, 이륜차 사용신고필증과 정비 기록")
         for t in tips:
             st.markdown(f"- {t}")
