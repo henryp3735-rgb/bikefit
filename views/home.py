@@ -33,10 +33,10 @@ with a:
     core.card("국내 적정가 판별", "국내 등록 모델을 고르고 연식·주행거리를 입력하면 AI 국내 시세, 정부 시가표준액과의 비교, 비쌈·적정·저렴 판정, 협상 메시지까지 제공합니다.")
     st.page_link("views/kr_price.py", label="국내 적정가 판별 바로가기", icon=":material/arrow_forward:")
 with b:
-    core.card("라이더 성향 진단", "9개 질문으로 16가지 라이더 유형을 진단하고, 성향·예산·국내 인기도를 반영해 바이크 5대를 추천합니다.")
+    core.card("라이더 성향 진단", tone="c2", body="9개 질문으로 16가지 라이더 유형을 진단하고, 성향·예산·국내 인기도를 반영해 바이크 5대를 추천합니다.")
     st.page_link("views/rider_test.py", label="성향 진단 시작하기", icon=":material/arrow_forward:")
 with c:
-    core.card("국내 시장 인사이트", "131만 대 등록 데이터로 인기 브랜드·모델, 연도별 추이, 지역별 현황, 차급별 사용 기간(생존 분석)을 보여줍니다.")
+    core.card("국내 시장 인사이트", tone="c3", body="131만 대 등록 데이터로 인기 브랜드·모델, 연도별 추이, 지역별 현황, 차급별 사용 기간(생존 분석)을 보여줍니다.")
     st.page_link("views/korea_market.py", label="인사이트 보기", icon=":material/arrow_forward:")
 
 st.markdown("#### 서비스 흐름")
