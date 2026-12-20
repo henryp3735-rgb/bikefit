@@ -468,8 +468,7 @@ CSS = """
   src: url('/app/static/PretendardVariable.woff2') format('woff2-variations'),
        url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
 :root { --ink:#16202C; --slate:#5B6676; --line:#E3E6EB; --surface:#F6F7F9; --blue:#1F4E8C; --amber:#F0A202; }
-html, body, .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button, .stApp td, .stApp th,
-.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6, .stApp [data-testid="stMarkdownContainer"] {
+html, body, .stApp, .stApp *:not([data-testid="stIconMaterial"]):not([class*="material"]):not(code):not(pre) {
   font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
   font-feature-settings: "tnum";
 }
