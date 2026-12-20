@@ -3,9 +3,8 @@ import streamlit as st
 import core
 
 core.hero(
-    "AI로 찾는 나에게 딱 맞는 바이크",
-    "BikeFit", "1.0",
-    "국내 공공데이터와 AI로 중고 오토바이의 적정가를 판별하고, 라이더 성향에 맞는 바이크를 추천해 바가지 없는 거래를 돕습니다.",
+    "", "BikeFit", "중고 오토바이 AI 시세 코치",
+    "그 중고 바이크, 제값인지 30초 만에 확인하세요. 국내 공공데이터와 AI로 적정가를 판별하고, 나에게 맞는 바이크까지 추천합니다.",
 )
 
 used = core.get_used()
@@ -31,27 +30,23 @@ st.write(
 st.markdown("#### 핵심 기능")
 a, b, c = st.columns(3)
 with a:
-    core.card("🇰🇷 국내 적정가 판별", "국내 등록 모델을 고르고 연식·주행거리를 입력하면 AI 국내 시세, 정부 시가표준액과의 비교, 비쌈·적정·저렴 판정, 협상 메시지까지 제공합니다.")
-    st.page_link("views/kr_price.py", label="국내 적정가 판별 바로가기", icon="➡️")
+    core.card("국내 적정가 판별", "국내 등록 모델을 고르고 연식·주행거리를 입력하면 AI 국내 시세, 정부 시가표준액과의 비교, 비쌈·적정·저렴 판정, 협상 메시지까지 제공합니다.")
+    st.page_link("views/kr_price.py", label="국내 적정가 판별 바로가기", icon=":material/arrow_forward:")
 with b:
-    core.card("🧭 라이더 성향 진단", "9개 질문으로 16가지 라이더 유형을 진단하고, 성향·예산·국내 인기도를 반영해 바이크 5대를 추천합니다.")
-    st.page_link("views/rider_test.py", label="성향 진단 시작하기", icon="➡️")
+    core.card("라이더 성향 진단", "9개 질문으로 16가지 라이더 유형을 진단하고, 성향·예산·국내 인기도를 반영해 바이크 5대를 추천합니다.")
+    st.page_link("views/rider_test.py", label="성향 진단 시작하기", icon=":material/arrow_forward:")
 with c:
-    core.card("📊 국내 시장 인사이트", "131만 대 등록 데이터로 인기 브랜드·모델, 연도별 추이, 지역별 현황, 차급별 사용 기간(생존 분석)을 보여줍니다.")
-    st.page_link("views/korea_market.py", label="인사이트 보기", icon="➡️")
+    core.card("국내 시장 인사이트", "131만 대 등록 데이터로 인기 브랜드·모델, 연도별 추이, 지역별 현황, 차급별 사용 기간(생존 분석)을 보여줍니다.")
+    st.page_link("views/korea_market.py", label="인사이트 보기", icon=":material/arrow_forward:")
 
 st.markdown("#### 서비스 흐름")
-steps = st.columns(5)
-labels = [
-    ("1", "데이터 결합", "국내 등록·시가표준액 + 해외 중고 매물"),
-    ("2", "AI 학습", "3개 모델 비교, 최적 모델 선택"),
-    ("3", "국내 적정가", "기준가격 × AI 시장 잔존율"),
-    ("4", "판정·협상", "비쌈·적정·저렴, 협상 메시지"),
-    ("5", "추천·인사이트", "성향 맞춤 추천, 시장 분석"),
-]
-for col, (n, t, d) in zip(steps, labels):
-    with col:
-        core.card(f"STEP {n}. {t}", d)
+core.flow([
+    ("데이터 결합", "국내 등록·시가표준액과 해외 중고 매물"),
+    ("AI 학습", "3개 모델 비교, 최적 모델 선택"),
+    ("국내 적정가", "기준가격 × AI 시장 잔존율"),
+    ("판정과 협상", "비쌈·적정·저렴 판정, 협상 메시지"),
+    ("추천과 분석", "성향 맞춤 추천, 국내 시장 분석"),
+])
 
 st.markdown("#### 비즈니스 모델")
 l, r = st.columns([1.1, 1])

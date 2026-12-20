@@ -6,7 +6,7 @@ import streamlit as st
 import core
 
 core.page_header(
-    "🇰🇷 국내 적정가 판별",
+    "국내 적정가 판별",
     "국내에 등록된 모델을 고르면, 정부 시가표준액의 기준가격을 출발점으로 AI가 연식·주행거리·소유주 수에 따른 시장 가치를 추정합니다.",
 )
 
@@ -72,19 +72,19 @@ res = st.session_state.get("kr_result")
 with right:
     st.markdown("##### 2. AI 판별 결과")
     if not res:
-        st.info("왼쪽에서 국내 모델과 매물 정보를 입력하고 **국내 적정가 판별하기**를 눌러 주세요.")
+        core.insight("왼쪽에서 국내 모델과 매물 정보를 입력하고 **국내 적정가 판별하기**를 눌러 주세요.")
     else:
         asking = res["asking"]
         ratio = asking / res["mid"] if asking else None
         if ratio is None:
             cls, title, msg = "v-none", "적정가만 확인했어요", "판매자 가격을 입력하면 비쌈·적정·저렴 판정을 받을 수 있습니다."
         elif ratio < 0.9:
-            cls, title, msg = "v-good", "🟢 저렴한 매물", f"AI 국내 시세보다 {(1-ratio)*100:.0f}% 낮습니다. 사고·침수 이력과 정비 기록을 꼭 확인하세요."
+            cls, title, msg = "v-good", "저렴한 매물", f"AI 국내 시세보다 {(1-ratio)*100:.0f}% 낮습니다. 사고·침수 이력과 정비 기록을 꼭 확인하세요."
         elif ratio <= 1.1:
-            cls, title, msg = "v-fair", "🔵 적정한 가격", f"AI 국내 시세와 {abs(ratio-1)*100:.0f}% 이내로 차이가 납니다."
+            cls, title, msg = "v-fair", "적정한 가격", f"AI 국내 시세와 {abs(ratio-1)*100:.0f}% 이내로 차이가 납니다."
         else:
-            cls, title, msg = "v-bad", "🔴 비싼 매물", f"AI 국내 시세보다 {(ratio-1)*100:.0f}% 높습니다. 아래 근거로 가격 조정을 요청해 보세요."
-        st.markdown(f'<div class="verdict {cls}"><h3>{title}</h3>{msg}</div>', unsafe_allow_html=True)
+            cls, title, msg = "v-bad", "비싼 매물", f"AI 국내 시세보다 {(ratio-1)*100:.0f}% 높습니다. 아래 근거로 가격 조정을 요청해 보세요."
+        st.markdown(f'<div class="verdict {cls}"><h3><span class="dot"></span>{title}</h3>{msg}</div>', unsafe_allow_html=True)
 
         c1, c2, c3 = st.columns(3)
         c1.metric("AI 국내 시세", core.won(res["mid"]))
@@ -101,23 +101,23 @@ with right:
 
 if res:
     st.divider()
-    t1, t2, t3, t4 = st.tabs(["📈 정부 기준 vs AI 시세", "📉 감가 요인", "🇰🇷 이 모델 국내 현황", "🤝 협상 코치"])
+    t1, t2, t3, t4 = st.tabs(["정부 기준과 AI 시세", "감가 요인", "이 모델 국내 현황", "협상 코치"])
     with t1:
         ages, cv = res["ages"], res["curve"]
         fig = go.Figure()
         fig.add_scatter(x=np.r_[ages, ages[::-1]], y=np.r_[cv[:, 2], cv[::-1, 1]] * res["base"] / 1e4, fill="toself",
-                        fillcolor="rgba(37,99,235,.12)", line=dict(width=0), name="AI 적정 범위")
-        fig.add_scatter(x=ages, y=cv[:, 0] * res["base"] / 1e4, mode="lines+markers", line=dict(color="#2563eb", width=3),
+                        fillcolor="rgba(31,78,140,.10)", line=dict(width=0), name="AI 적정 범위")
+        fig.add_scatter(x=ages, y=cv[:, 0] * res["base"] / 1e4, mode="lines+markers", line=dict(color="#1F4E8C", width=3),
                         name="AI 국내 시세 (평균 주행거리)")
         fig.add_scatter(x=ages, y=[core.gov_rate(a) * res["base"] / 1e4 for a in ages], mode="lines+markers",
-                        line=dict(color="#9aa4b8", width=2, dash="dash"), name="정부 시가표준액")
+                        line=dict(color="#8A94A6", width=2, dash="dash"), name="정부 시가표준액")
         if res["asking"]:
             fig.add_scatter(x=[res["age"]], y=[res["asking"] / 1e4], mode="markers",
-                            marker=dict(size=16, color="#e05555", symbol="star"), name="이 매물 가격")
+                            marker=dict(size=16, color="#F0A202", symbol="star"), name="이 매물 가격")
         fig.update_layout(height=420, margin=dict(t=20, b=10), xaxis_title="경과 연수 (0 = 1년 미만)",
                           yaxis_title="가격 (만 원)", legend=dict(orientation="h", y=1.12))
         st.plotly_chart(fig, width="stretch")
-        st.info("정부 시가표준액은 세금을 매기기 위한 값이라 6년이 지나면 기준가격의 10%로 고정됩니다. 실제 중고 시장에서는 "
+        core.insight("정부 시가표준액은 세금을 매기기 위한 값이라 6년이 지나면 기준가격의 10%로 고정됩니다. 실제 중고 시장에서는 "
                 "그보다 훨씬 천천히 값이 떨어지기 때문에, 시가표준액만 보고 거래하면 판매자는 손해를, 구매자는 착각을 하기 쉽습니다. "
                 "BikeFit은 이 차이를 AI로 메워 줍니다.")
     with t2:
@@ -126,12 +126,12 @@ if res:
             f"소유주 수 ({res['owner']}번째 주인)": res["owner_effect"],
         }).sort_values()
         fig = go.Figure(go.Bar(x=eff.values / 1e4, y=eff.index, orientation="h",
-                               marker_color=["#e05555" if v < 0 else "#2f9e66" for v in eff.values],
+                               marker_color=["#C44536" if v < 0 else "#2E8B57" for v in eff.values],
                                text=[("+" if v >= 0 else "−") + core.won(abs(v)) for v in eff.values], textposition="outside"))
         lim = max(abs(eff.values).max() / 1e4 * 1.4, 1)
         fig.update_layout(height=230, margin=dict(t=10, b=10, r=100), xaxis_title="가격 영향 (만 원)", xaxis_range=[-lim, lim])
         st.plotly_chart(fig, width="stretch")
-        st.info(f"⏳ 1년 뒤(평균 주행거리 추가 가정)에는 약 **{core.won(res['next_drop'])}** 더 내려갈 것으로 예상됩니다.")
+        core.insight(f"1년 뒤(평균 주행거리 추가 가정)에는 약 **{core.won(res['next_drop'])}** 더 내려갈 것으로 예상됩니다.")
     with t3:
         a, b2, c = st.columns(3)
         a.metric("국내 누적 등록 (서울·경기 제외)", f"{res['n_reg']:,}대")
@@ -141,7 +141,7 @@ if res:
         yrs = yrs[yrs.index >= core.KR_REF_YEAR - 15]
         if len(yrs):
             fig = go.Figure(go.Bar(x=yrs.index.astype(int), y=yrs.values,
-                                   marker_color=["#e05555" if y == res["model_year"] else "#93b4f5" for y in yrs.index]))
+                                   marker_color=["#F0A202" if y == res["model_year"] else "#9DB4D6" for y in yrs.index]))
             fig.update_layout(height=300, margin=dict(t=30, b=10), title="모델 연도별 등록 대수 (빨간색 = 이 매물)",
                               xaxis_title="모델 연도", yaxis_title="대수")
             st.plotly_chart(fig, width="stretch")

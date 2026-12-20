@@ -26,7 +26,7 @@ c4.metric("운행 중 대형(260cc 초과)", f"{(act['size_class'] == '대형').
 st.caption(f"데이터 기준 {core.m_to_str(cut_m)} · 서울·경기는 원본 파일에 포함되지 않음 · 차급은 자동차관리법 기준(경형 50cc 미만, 소형 100cc 이하, 중형 260cc 이하, 대형 260cc 초과) · "
            "제작자명이 일부 가려진 원본이라 시가표준액의 제작사명으로 브랜드를 복원했습니다.")
 
-tab1, tab2, tab3, tab4 = st.tabs(["🏆 인기 브랜드·모델", "📅 연도별 추이", "🗺️ 지역별 현황", "⏳ 얼마나 오래 탈까"])
+tab1, tab2, tab3, tab4 = st.tabs(["인기 브랜드와 모델", "연도별 추이", "지역별 현황", "얼마나 오래 탈까"])
 
 with tab1:
     l, r = st.columns(2)
@@ -34,23 +34,23 @@ with tab1:
         bs = act[act["brand"] != "기타"]["brand"].value_counts().head(12)
         share = bs / len(act) * 100
         fig = px.bar(x=share.values[::-1], y=share.index[::-1], orientation="h", text=[f"{v:.1f}%" for v in share.values[::-1]],
-                     color_discrete_sequence=["#2563eb"], labels={"x": "운행 중 점유율(%)", "y": ""})
+                     color_discrete_sequence=["#1F4E8C"], labels={"x": "운행 중 점유율(%)", "y": ""})
         fig.update_layout(height=440, margin=dict(t=30, b=10), title="브랜드 점유율 (운행 중)")
         st.plotly_chart(fig, width="stretch")
     with r:
         ms = (act.assign(label=act["brand"].astype(str) + " " + act["model"].astype(str))["label"].value_counts().head(12))
         fig = px.bar(x=ms.values[::-1], y=ms.index[::-1], orientation="h", text=[f"{v:,}" for v in ms.values[::-1]],
-                     color_discrete_sequence=["#93b4f5"], labels={"x": "운행 대수", "y": ""})
+                     color_discrete_sequence=["#9DB4D6"], labels={"x": "운행 대수", "y": ""})
         fig.update_layout(height=440, margin=dict(t=30, b=10), title="인기 모델 TOP 12 (운행 중)")
         st.plotly_chart(fig, width="stretch")
     top_b = bs.index[0]
-    st.info(f"국내(서울·경기 제외)에서 운행 중인 이륜차의 **{share.iloc[0]:.0f}%가 {top_b}**이고, 상위 3개 브랜드가 {share.iloc[:3].sum():.0f}%를 차지합니다. "
+    core.insight(f"국내(서울·경기 제외)에서 운행 중인 이륜차의 **{share.iloc[0]:.0f}%가 {top_b}**이고, 상위 3개 브랜드가 {share.iloc[:3].sum():.0f}%를 차지합니다. "
             f"가장 많은 모델은 **{ms.index[0]}**({ms.iloc[0]:,}대)입니다. 이 점유율은 '라이더 성향 진단' 추천에 국내 인기 가산점으로 반영됩니다.")
     st.caption("모델 코드가 시판명으로 확인된 것(예: WW125 → PCX 125)만 이름을 바꿨고, 나머지는 원본 차량명 그대로 표시합니다.")
 
     cls = act["size_class"].value_counts().reindex(["경형", "소형", "중형", "대형"]).fillna(0)
     fig = px.pie(values=cls.values, names=list(cls.index), hole=.55, color=list(cls.index),
-                 color_discrete_map={"경형": "#c9d7f7", "소형": "#93b4f5", "중형": "#2563eb", "대형": "#0f1b3d"})
+                 color_discrete_map={"경형": "#D5DEEA", "소형": "#9DB4D6", "중형": "#1F4E8C", "대형": "#16202C"})
     fig.update_layout(height=320, margin=dict(t=30, b=10), title="차급 구성 (운행 중)")
     st.plotly_chart(fig, width="stretch")
 
@@ -59,9 +59,9 @@ with tab2:
         신규등록=("brand", "size"), 전기=("fuel", lambda s: (s == "전기").mean() * 100),
         대형=("size_class", lambda s: (s == "대형").mean() * 100)).reset_index()
     fig = go.Figure()
-    fig.add_bar(x=yr["reg_year"], y=yr["신규등록"], name="신규 등록 대수", marker_color="#c9d7f7")
-    fig.add_scatter(x=yr["reg_year"], y=yr["전기"], name="전기 비중(%)", yaxis="y2", mode="lines+markers", line=dict(color="#2f9e66", width=3))
-    fig.add_scatter(x=yr["reg_year"], y=yr["대형"], name="대형 비중(%)", yaxis="y2", mode="lines+markers", line=dict(color="#2563eb", width=3))
+    fig.add_bar(x=yr["reg_year"], y=yr["신규등록"], name="신규 등록 대수", marker_color="#D5DEEA")
+    fig.add_scatter(x=yr["reg_year"], y=yr["전기"], name="전기 비중(%)", yaxis="y2", mode="lines+markers", line=dict(color="#2E8B57", width=3))
+    fig.add_scatter(x=yr["reg_year"], y=yr["대형"], name="대형 비중(%)", yaxis="y2", mode="lines+markers", line=dict(color="#1F4E8C", width=3))
     fig.update_layout(height=430, margin=dict(t=20, b=10), xaxis_title="최초 등록 연도",
                       yaxis=dict(title="신규 등록 대수"), yaxis2=dict(title="비중(%)", overlaying="y", side="right",
                                   range=[0, max(yr["대형"].max(), yr["전기"].max()) * 1.2], showgrid=False),
@@ -69,7 +69,7 @@ with tab2:
     st.plotly_chart(fig, width="stretch")
     peak = yr.loc[yr["신규등록"].idxmax()]
     last = yr.iloc[-1]
-    st.info(f"신규 등록은 **{int(peak['reg_year'])}년**에 {int(peak['신규등록']):,}대로 가장 많았고, {int(last['reg_year'])}년에는 "
+    core.insight(f"신규 등록은 **{int(peak['reg_year'])}년**에 {int(peak['신규등록']):,}대로 가장 많았고, {int(last['reg_year'])}년에는 "
             f"{int(last['신규등록']):,}대였습니다. 그 사이 대형 비중은 {yr['대형'].iloc[0]:.0f}% → {last['대형']:.0f}%로 바뀌었습니다.")
 
     top5 = act[act["brand"] != "기타"]["brand"].value_counts().head(6).index
@@ -97,7 +97,7 @@ with tab3:
     with r:
         gsel = st.selectbox("지역 선택", g["sido"].tolist()[::-1])
         gb = act[(act["sido"] == gsel) & (act["brand"] != "기타")]["brand"].astype(str).value_counts(normalize=True).head(6) * 100
-        fig = px.bar(x=gb.index, y=gb.values, text=[f"{v:.0f}%" for v in gb.values], color_discrete_sequence=["#2563eb"],
+        fig = px.bar(x=gb.index, y=gb.values, text=[f"{v:.0f}%" for v in gb.values], color_discrete_sequence=["#1F4E8C"],
                      labels={"x": "", "y": "점유율(%)"})
         fig.update_layout(height=360, margin=dict(t=30, b=10), title=f"{gsel} 인기 브랜드")
         st.plotly_chart(fig, width="stretch")
@@ -136,7 +136,7 @@ with tab4:
                  width="stretch", hide_index=True)
     if len(tbl) >= 2:
         best, worst = tbl.loc[tbl["5년 유지율(%)"].idxmax()], tbl.loc[tbl["5년 유지율(%)"].idxmin()]
-        st.info(f"등록 5년 뒤에도 계속 쓰이는 비율은 **{best['구분']}**이 {best['5년 유지율(%)']:.0f}%로 가장 높고, "
+        core.insight(f"등록 5년 뒤에도 계속 쓰이는 비율은 **{best['구분']}**이 {best['5년 유지율(%)']:.0f}%로 가장 높고, "
                 f"**{worst['구분']}**은 {worst['5년 유지율(%)']:.0f}%로 가장 낮습니다. "
                 "구분에 따라 등록이 유지되는 기간이 크게 다르므로, 중고 거래 플랫폼은 이 차이를 매물 신뢰도나 보증 상품 설계에 활용할 수 있습니다. "
                 "폐지 사유에는 폐차 외에 사용 중단 신고도 섞여 있어 실제 수명과는 다를 수 있습니다.")

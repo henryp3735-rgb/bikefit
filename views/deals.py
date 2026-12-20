@@ -16,10 +16,10 @@ d["gap"] = (d["ai_price"] - d["selling_price"]) / d["ai_price"] * 100  # +면 �
 
 def label(g):
     if g >= 15:
-        return "🟢 저평가"
+        return "저평가"
     if g <= -15:
-        return "🔴 고평가"
-    return "🔵 시세 수준"
+        return "고평가"
+    return "시세 수준"
 
 
 d["판정"] = d["gap"].map(label)
@@ -55,11 +55,11 @@ with l:
         f.assign(실제가=core.to_display(f["selling_price"]), AI시세=core.to_display(f["ai_price"])),
         x="AI시세", y="실제가", color="판정", hover_name="name",
         hover_data={"age": True, "city": True, "km_driven": ":,", "gap": ":.0f"},
-        color_discrete_map={"🟢 저평가": "#2f9e66", "🔵 시세 수준": "#93b4f5", "🔴 고평가": "#e05555"},
+        color_discrete_map={"저평가": "#2E8B57", "시세 수준": "#C9D3E3", "고평가": "#C44536"},
         log_x=True, log_y=True, opacity=.75)
     lim = [f["ai_price"].min(), f["ai_price"].max()] if len(f) else [1, 2]
     fig.add_scatter(x=core.to_display(np.array(lim)), y=core.to_display(np.array(lim)), mode="lines",
-                    line=dict(dash="dash", color="#9aa4b8"), name="AI 시세선", showlegend=False)
+                    line=dict(dash="dash", color="#8A94A6"), name="AI 시세선", showlegend=False)
     fig.update_layout(height=430, margin=dict(t=10, b=10), legend_title=None,
                       xaxis_title=f"AI 시세 ({core.money_unit()})", yaxis_title=f"실제 매물가 ({core.money_unit()})")
     st.plotly_chart(fig, width="stretch")
@@ -68,13 +68,13 @@ with r:
     by_brand = f.groupby("brand").agg(매물=("name", "size"), 저평가비율=("gap", lambda g: (g >= min_gap).mean() * 100))
     by_brand = by_brand[by_brand["매물"] >= 5].sort_values("저평가비율", ascending=True).tail(10)
     fig = px.bar(by_brand.reset_index(), x="저평가비율", y="brand", orientation="h",
-                 color_discrete_sequence=["#2563eb"], labels={"저평가비율": "저평가 매물 비율(%)", "brand": ""})
+                 color_discrete_sequence=["#1F4E8C"], labels={"저평가비율": "저평가 매물 비율(%)", "brand": ""})
     fig.update_layout(height=430, margin=dict(t=10, b=10))
     st.plotly_chart(fig, width="stretch")
 
-st.markdown("#### 🎯 추천 매물 리스트")
+st.markdown("#### 추천 매물")
 if hits.empty:
-    st.info("조건에 맞는 저평가 매물이 없습니다. 할인율이나 필터를 조정해 보세요.")
+    core.insight("조건에 맞는 저평가 매물이 없습니다. 할인율이나 필터를 조정해 보세요.")
 else:
     table = pd.DataFrame({
         "모델": hits["name"], "경과 연수": hits["age"], "주행거리(km)": hits["km_driven"].map("{:,.0f}".format),
@@ -90,4 +90,4 @@ else:
         st.session_state["prefill_model"] = pick
         st.switch_page("views/price_check.py")
 
-st.caption("⚠️ 데이터에 없는 사고 이력, 정비 상태, 튜닝 여부 때문에 싸게 나온 매물일 수 있습니다. 실제 거래 전 반드시 점검하세요.")
+st.caption("데이터에 없는 사고 이력, 정비 상태, 튜닝 여부 때문에 싸게 나온 매물일 수 있습니다. 실제 거래 전 반드시 점검하세요.")

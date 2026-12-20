@@ -94,7 +94,7 @@ res = st.session_state.get("price_result")
 if not res:
     with right:
         st.markdown("##### 2. AI 판별 결과")
-        st.info("왼쪽에 매물 정보를 입력하고 **AI 시세 판별하기**를 눌러 주세요. 기본값은 해당 모델의 평균적인 매물입니다.")
+        core.insight("왼쪽에 매물 정보를 입력하고 **AI 시세 판별하기**를 눌러 주세요. 기본값은 해당 모델의 평균적인 매물입니다.")
 else:
     with right:
         st.markdown("##### 2. AI 판별 결과")
@@ -104,12 +104,12 @@ else:
         if ratio is None:
             cls, title, msg = "v-none", "적정가만 확인했어요", "판매자 가격을 입력하면 비쌈·적정·저렴 판정을 받을 수 있습니다."
         elif ratio < 0.9:
-            cls, title, msg = "v-good", "🟢 저렴한 매물", f"AI 적정가보다 {(1-ratio)*100:.0f}% 낮습니다. 사고 이력이나 정비 상태를 꼭 확인한 뒤 빠르게 결정해도 좋은 가격입니다."
+            cls, title, msg = "v-good", "저렴한 매물", f"AI 적정가보다 {(1-ratio)*100:.0f}% 낮습니다. 사고 이력이나 정비 상태를 꼭 확인한 뒤 빠르게 결정해도 좋은 가격입니다."
         elif ratio <= 1.1:
-            cls, title, msg = "v-fair", "🔵 적정한 가격", f"AI 적정가와 {abs(ratio-1)*100:.0f}% 이내로 차이가 납니다. 시세에 맞는 가격이니 소폭 협상을 시도해 보세요."
+            cls, title, msg = "v-fair", "적정한 가격", f"AI 적정가와 {abs(ratio-1)*100:.0f}% 이내로 차이가 납니다. 시세에 맞는 가격이니 소폭 협상을 시도해 보세요."
         else:
-            cls, title, msg = "v-bad", "🔴 비싼 매물", f"AI 적정가보다 {(ratio-1)*100:.0f}% 높습니다. 아래 협상 근거로 가격 조정을 요청하거나 다른 매물과 비교해 보세요."
-        st.markdown(f'<div class="verdict {cls}"><h3>{title}</h3>{msg}</div>', unsafe_allow_html=True)
+            cls, title, msg = "v-bad", "비싼 매물", f"AI 적정가보다 {(ratio-1)*100:.0f}% 높습니다. 아래 협상 근거로 가격 조정을 요청하거나 다른 매물과 비교해 보세요."
+        st.markdown(f'<div class="verdict {cls}"><h3><span class="dot"></span>{title}</h3>{msg}</div>', unsafe_allow_html=True)
 
         m1, m2, m3 = st.columns(3)
         m1.metric("AI 적정가", core.money(res["mid"]))
@@ -122,7 +122,7 @@ else:
                 mode="gauge+number", value=min(max(ratio * 100, 50), 160),
                 number={"suffix": "%", "font": {"size": 34}},
                 title={"text": "AI 적정가 대비 판매자 가격", "font": {"size": 14}},
-                gauge={"axis": {"range": [50, 160]}, "bar": {"color": "#0f1b3d", "thickness": .25},
+                gauge={"axis": {"range": [50, 160]}, "bar": {"color": "#16202C", "thickness": .25},
                        "steps": [{"range": [50, 90], "color": "#c8efd9"}, {"range": [90, 110], "color": "#d6e3ff"},
                                  {"range": [110, 160], "color": "#f8d2d2"}]}))
             g.update_layout(height=250, margin=dict(t=50, b=0, l=30, r=30))
@@ -132,11 +132,11 @@ else:
                    + (" · 같은 모델 매물이 적어 범위가 넓을 수 있습니다" if res["n_same"] < 10 else ""))
 
     st.divider()
-    t1, t2, t4, t3 = st.tabs(["📉 감가 요인 분석", "📈 감가 곡선", "🏙️ 도시별 시세", "🤝 협상 코치"])
+    t1, t2, t4, t3 = st.tabs(["감가 요인", "감가 곡선", "도시별 시세", "협상 코치"])
 
     with t1:
         eff = pd.Series(res["effects"]).sort_values()
-        colors = ["#e05555" if v < 0 else "#2f9e66" for v in eff.values]
+        colors = ["#C44536" if v < 0 else "#2E8B57" for v in eff.values]
         fig = go.Figure(go.Bar(x=[core.to_display(v) for v in eff.values], y=eff.index, orientation="h",
                                marker_color=colors, text=[("+" if v >= 0 else "−") + core.money(abs(v)) for v in eff.values],
                                textposition="outside"))
@@ -145,19 +145,19 @@ else:
                           xaxis_title=f"가격 영향 ({core.money_unit()})")
         st.plotly_chart(fig, width="stretch")
         st.caption("각 조건을 '평균적인 매물'(같은 연식 평균 주행거리, 1인 소유, 매물이 가장 많은 도시)로 바꿨을 때 AI 적정가가 얼마나 달라지는지를 계산했습니다. 빨간색은 가격을 낮추는 요인입니다.")
-        st.info(f"⏳ 이 매물은 1년 뒤(주행거리 평균만큼 증가 가정) 약 **{core.money(res['next_year_drop'])}** 더 떨어질 것으로 예상됩니다.")
+        core.insight(f"이 매물은 1년 뒤(주행거리 평균만큼 증가 가정) 약 **{core.money(res['next_year_drop'])}** 더 떨어질 것으로 예상됩니다.")
 
     with t2:
         ages = res["ages"]
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=np.r_[ages, ages[::-1]], y=core.to_display(np.r_[res["chi"], res["clo"][::-1]]),
-                                 fill="toself", fillcolor="rgba(37,99,235,.12)", line=dict(width=0), name="적정 범위"))
+                                 fill="toself", fillcolor="rgba(31,78,140,.10)", line=dict(width=0), name="적정 범위"))
         fig.add_trace(go.Scatter(x=ages, y=core.to_display(res["cmid"]), mode="lines+markers",
-                                 line=dict(color="#2563eb", width=3), name="AI 적정가"))
+                                 line=dict(color="#1F4E8C", width=3), name="AI 적정가"))
         age_now = res["age"]
         if res["asking"]:
             fig.add_trace(go.Scatter(x=[age_now], y=[core.to_display(res["asking"])], mode="markers",
-                                     marker=dict(size=16, color="#e05555", symbol="star"), name="이 매물 가격"))
+                                     marker=dict(size=16, color="#F0A202", symbol="star"), name="이 매물 가격"))
         fig.update_layout(height=400, margin=dict(t=20, b=10), xaxis_title="출고 후 경과 연수",
                           yaxis_title=f"가격 ({core.money_unit()})")
         st.plotly_chart(fig, width="stretch")
@@ -165,14 +165,14 @@ else:
 
     with t4:
         cdf = pd.DataFrame({"도시": res["city_names"], "AI 적정가": core.to_display(res["city_mid"])}).sort_values("AI 적정가")
-        colors = ["#e05555" if c == res["city"] else "#93b4f5" for c in cdf["도시"]]
+        colors = ["#F0A202" if c == res["city"] else "#9DB4D6" for c in cdf["도시"]]
         fig = go.Figure(go.Bar(x=cdf["AI 적정가"], y=cdf["도시"], orientation="h", marker_color=colors,
                                text=[core.money(core.from_display(v)) for v in cdf["AI 적정가"]], textposition="outside"))
         fig.update_layout(height=560, margin=dict(t=10, b=10, r=90), xaxis_title=f"AI 적정가 ({core.money_unit()})")
         st.plotly_chart(fig, width="stretch")
         cheap, dear = cdf.iloc[0], cdf.iloc[-1]
         gap = (dear["AI 적정가"] / cheap["AI 적정가"] - 1) * 100
-        st.info(f"같은 조건의 {res['name']}이(가) **{cheap['도시']}**에서 가장 싸고 **{dear['도시']}**에서 가장 비쌉니다 "
+        core.insight(f"같은 조건의 {res['name']}이(가) **{cheap['도시']}**에서 가장 싸고 **{dear['도시']}**에서 가장 비쌉니다 "
                 f"(차이 약 {gap:.0f}%). 시세가 낮은 지역 매물을 찾으면 그만큼 아낄 수 있습니다.")
 
     with t3:
@@ -201,7 +201,7 @@ else:
         st.markdown("**바로 보낼 수 있는 메시지**")
         st.code(script, language=None)
 
-        with st.expander("✨ 생성형 AI로 맞춤 협상 메시지 만들기 (OpenAI API 키 필요)"):
+        with st.expander("생성형 AI로 맞춤 협상 메시지 만들기 (OpenAI API 키 필요)"):
             st.caption("API 키는 저장되지 않으며 이번 요청에만 사용됩니다.")
             key = st.text_input("OpenAI API Key", type="password")
             gpt_model = st.text_input("모델 이름", "gpt-4o-mini")
@@ -225,8 +225,8 @@ else:
     rows_html = "".join(f"<tr><td>{k}</td><td>{('+' if v >= 0 else '−') + core.money(abs(v))}</td></tr>"
                         for k, v in res["effects"].items())
     report = f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>BikeFit 시세 리포트</title>
-    <style>body{{font-family:'Malgun Gothic',sans-serif;max-width:760px;margin:40px auto;color:#0f1b3d}}
-    h1{{color:#2563eb}} table{{border-collapse:collapse;width:100%}} td,th{{border:1px solid #dde3ee;padding:8px}}
+    <style>body{{font-family:'Malgun Gothic',sans-serif;max-width:760px;margin:40px auto;color:#16202C}}
+    h1{{color:#1F4E8C}} table{{border-collapse:collapse;width:100%}} td,th{{border:1px solid #dde3ee;padding:8px}}
     .box{{background:#f5f8ff;border:1px solid #dde7fb;border-radius:12px;padding:16px;margin:12px 0}}</style></head><body>
     <h1>BikeFit 1.0 · AI 시세 리포트</h1><p>발행일 {dt.date.today()}</p>
     <div class="box"><b>{res['name']}</b> · 출고 {res['age']}년 차 · {res['km']:,}km · {res['city']} · {res['owner']}번째 주인</div>
@@ -237,4 +237,4 @@ else:
     <h3>감가 요인</h3><table>{rows_html}</table>
     <p style="color:#6b7280;font-size:12px">모델: {res['model']} (테스트 평균 오차 {res['mape']:.1f}%).
     학습 데이터: Kaggle Used Bikes Prices in India(droom.in 매물, 인도 시장). 실제 거래 전 차량 상태를 반드시 확인하세요.</p></body></html>"""
-    st.download_button("📄 시세 리포트 다운로드 (HTML)", report.encode("utf-8"), "bikefit_report.html", "text/html")
+    st.download_button("시세 리포트 다운로드 (HTML)", report.encode("utf-8"), "bikefit_report.html", "text/html")

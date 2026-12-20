@@ -40,7 +40,7 @@ with tab2:
         "고유값 수": df.nunique().values,
     })
     st.dataframe(info, width="stretch", hide_index=True)
-    st.info(
+    core.insight(
         "**파생 변수** · `family`: 브랜드 + 모델명 첫 단어로 만든 모델 계열(예: Bajaj Pulsar) · "
         "`owner_n`: 'First Owner' → 1 · `engine_cc`: 원본 power 열(배기량, cc)"
     )
@@ -91,7 +91,7 @@ with tab4:
     fig.update_layout(height=470, margin=dict(t=20, b=10))
     st.plotly_chart(fig, width="stretch")
     top = corr["거래가"].drop("거래가").abs().sort_values(ascending=False)
-    st.success(f"거래가와 가장 관련이 큰 변수는 **{top.index[0]}**({corr.loc[top.index[0], '거래가']:+.2f}), "
+    core.insight(f"거래가와 가장 관련이 큰 변수는 **{top.index[0]}**({corr.loc[top.index[0], '거래가']:+.2f}), "
                f"그다음은 **{top.index[1]}**({corr.loc[top.index[1], '거래가']:+.2f})입니다.")
 
 with tab5:
@@ -115,7 +115,7 @@ with tab5:
     keep = d[d["age"].between(6, 9)].groupby("brand").filter(lambda g: len(g) >= 20)
     if not keep.empty:
         rank = keep.groupby("brand")["잔존가치율"].median().sort_values(ascending=False)
-        st.info(f"출고 6~9년 차 기준 **가치가 가장 잘 유지되는 브랜드는 {rank.index[0]}**"
+        core.insight(f"출고 6~9년 차 기준 **가치가 가장 잘 유지되는 브랜드는 {rank.index[0]}**"
                 f"(1~3년 차 시세의 약 {rank.iloc[0]:.0f}%), 가장 많이 떨어지는 브랜드는 **{rank.index[-1]}**"
                 f"(약 {rank.iloc[-1]:.0f}%)입니다.")
     per_year = np.expm1(np.polyfit(d["age"], np.log(d["잔존가치율"]), 1)[0]) * 100
@@ -125,7 +125,7 @@ with tab5:
     cg = df.groupby("city").agg(매물=("name", "size"), 중위호가=("selling_price", "median"))
     cg = cg[cg["매물"] >= 100].sort_values("중위호가")
     fig = px.bar(cg.reset_index(), x=core.to_display(cg["중위호가"].values), y="city", orientation="h",
-                 color_discrete_sequence=["#2563eb"], labels={"x": f"중위 호가 ({core.money_unit()})", "city": ""})
+                 color_discrete_sequence=["#1F4E8C"], labels={"x": f"중위 호가 ({core.money_unit()})", "city": ""})
     fig.update_layout(height=380, margin=dict(t=10, b=10))
     st.plotly_chart(fig, width="stretch")
     st.caption("도시마다 매물 구성(브랜드·배기량)이 달라서 생기는 차이도 섞여 있습니다. 같은 조건 비교는 적정가 판별의 '도시별 시세' 탭에서 볼 수 있습니다.")

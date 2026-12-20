@@ -170,7 +170,7 @@ def show_result():
     with r:
         st.markdown("#### 나에게 맞는 바이크 TOP 5")
         if over_budget:
-            st.warning("예산 안에 맞는 신차가 데이터에 없어, 가장 저렴한 모델 중에서 추천했습니다. 아래 중고 시세도 확인해 보세요.")
+            core.insight("예산 안에 맞는 신차가 데이터에 없어, 가장 저렴한 모델 중에서 추천했습니다. 아래 중고 시세도 확인해 보세요.")
         used_fams = used.groupby("family")["name"].agg(lambda s: s.value_counts().index[0])
         for rank, (_, b) in enumerate(top.iterrows(), 1):
             fit = b["score"] / top["score"].max() * 96
@@ -178,7 +178,7 @@ def show_result():
                        f"무게 {b['weight']:,.0f}kg · {'가벼운 편' if b['weight'] < 150 else '안정적인 무게감' if b['weight'] < 210 else '묵직한 차체'}",
                        f"연비 {b['mileage']:,.0f}km/L"]
             if b["kr_share"] >= 0.005:
-                reasons.append(f"🇰🇷 국내 운행 점유율 {b['kr_share']*100:.1f}%")
+                reasons.append(f"국내 운행 점유율 {b['kr_share']*100:.1f}%")
             with st.container(border=True):
                 a1, a2 = st.columns([3, 1])
                 a1.markdown(f"**{rank}. {b['model_name']}**  \n" + " · ".join(reasons))
@@ -193,7 +193,7 @@ def show_result():
                 elif isinstance(b.get("link"), str) and b["link"].startswith("http"):
                     c2.link_button("상세 스펙 보기", b["link"])
         if (top["cc"] > 125).any():
-            st.info("🪪 국내에서 125cc를 넘는 이륜차를 타려면 2종 소형 면허가 필요합니다. 입문자라면 면허 취득 계획도 함께 세우세요.")
+            core.insight("국내에서 125cc를 넘는 이륜차를 타려면 2종 소형 면허가 필요합니다. 입문자라면 면허 취득 계획도 함께 세우세요.")
 
     with st.expander("추천 방법 보기"):
         st.markdown(
