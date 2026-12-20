@@ -465,11 +465,11 @@ _pio.templates.default = "plotly_white+bikefit"
 CSS = """
 <style>
 @font-face { font-family: "Pretendard Variable"; font-weight: 45 920; font-style: normal; font-display: swap;
-  src: url('/app/static/PretendardVariable.woff2') format('woff2-variations'),
+  src: url('app/static/PretendardVariable.woff2') format('woff2-variations'),
        url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
 :root { --ink:#16202C; --slate:#5B6676; --line:#E3E6EB; --surface:#F6F7F9; --blue:#1F4E8C; --amber:#F0A202; }
 html, body, .stApp, .stApp *:not([data-testid="stIconMaterial"]):not([class*="material"]):not(code):not(pre) {
-  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  font-family: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
   font-feature-settings: "tnum";
 }
 .stApp { color: var(--ink); }
@@ -488,14 +488,18 @@ html, body, .stApp, .stApp *:not([data-testid="stIconMaterial"]):not([class*="ma
 .lane { height: 4px; margin: 1.1rem 0 0 0; width: 160px;
         background: repeating-linear-gradient(90deg, var(--amber) 0 22px, transparent 22px 34px); }
 
-/* 홈 첫 화면 */
-.hero { padding: 1.2rem 0 .4rem 0; margin-bottom: 1.4rem; }
-.hero-title { font-size: 46px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; color: var(--ink); }
-.hero-title small { font-size: 18px; font-weight: 600; color: var(--slate); letter-spacing: 0; margin-left: .6rem; }
-.hero-sub { font-size: 18px; color: #2C3846; max-width: 54ch; margin-top: .9rem; line-height: 1.6; }
+/* 홈 첫 화면: 밤 도로 같은 짙은 남색 띠 + 노란 중앙선 */
+.hero { position: relative; overflow: hidden; border-radius: 16px; padding: 38px 40px 34px; margin: 0 0 1.6rem 0;
+        background: linear-gradient(160deg, #1B2B44 0%, #0F1A2B 100%); color: #fff; }
+.hero:before { content: ""; position: absolute; right: -40px; top: 0; bottom: 0; width: 340px;
+        background: repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 18px, transparent 18px 36px); }
+.hero-title { position: relative; font-size: 48px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; color: #fff; }
+.hero-title small { font-size: 18px; font-weight: 600; color: #F0A202; letter-spacing: 0; margin-left: .7rem; }
+.hero-sub { position: relative; font-size: 18px; color: #C9D3E3; max-width: 52ch; margin-top: .9rem; line-height: 1.6; }
+.hero .lane { position: relative; width: 240px; margin-top: 1.4rem; }
 
 /* 지표 */
-[data-testid="stMetric"] { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; }
+[data-testid="stMetric"] { background: #F3F6FB; border: 1px solid #E1E8F2; border-left: 4px solid var(--blue); border-radius: 10px; padding: 14px 16px 12px; }
 [data-testid="stMetricLabel"] p { font-size: 13px !important; color: var(--slate) !important; white-space: normal !important; line-height: 1.35 !important; }
 [data-testid="stMetricLabel"] div { white-space: normal !important; overflow: visible !important; }
 [data-testid="stMetricValue"] { font-size: 25px !important; font-weight: 700 !important; letter-spacing: -0.02em; color: var(--ink); }
@@ -516,6 +520,7 @@ html, body, .stApp, .stApp *:not([data-testid="stIconMaterial"]):not([class*="ma
 
 /* 판정 */
 .verdict { border-radius: 10px; padding: 16px 20px; margin: 2px 0 14px 0; border: 1px solid var(--line); background: #fff; }
+.v-good { background: #EEF8F2; } .v-fair { background: #EEF3FA; } .v-bad { background: #FBEFEE; } .v-none { background: #F6F7F9; }
 .verdict h3 { margin: 0 0 4px 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
 .verdict .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 10px; flex: none; }
 .v-good .dot { background: #2E8B57; } .v-fair .dot { background: #1F4E8C; } .v-bad .dot { background: #C44536; } .v-none .dot { background: #B7BEC8; }
@@ -523,11 +528,12 @@ html, body, .stApp, .stApp *:not([data-testid="stIconMaterial"]):not([class*="ma
 .v-bad { border-left: 4px solid #C44536; } .v-none { border-left: 4px solid #B7BEC8; }
 
 /* 기능 소개 */
-.card { border-top: 2px solid var(--ink); padding: 14px 2px 6px 2px; height: 100%; }
+.card { border-top: 3px solid var(--blue); padding: 14px 2px 6px 2px; height: 100%; }
+.card.c2 { border-top-color: var(--amber); } .card.c3 { border-top-color: #2E8B57; }
 .card h4 { margin: 0 0 .35rem 0 !important; font-size: 17px !important; }
 .card p { color: #3B4756; font-size: 14.5px !important; margin: 0; line-height: 1.6; }
 .flow { display: flex; gap: 0; margin: .4rem 0 1rem 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.flow div { flex: 1; padding: 12px 14px; border-right: 1px solid var(--line); background: #fff; }
+.flow div { flex: 1; padding: 12px 14px; border-right: 1px solid var(--line); background: #F3F6FB; }
 .flow div:last-child { border-right: 0; }
 .flow b { display: block; font-size: 14.5px; color: var(--ink); margin-bottom: 2px; }
 .flow span { font-size: 13px; color: var(--slate); line-height: 1.5; display: block; }
@@ -542,10 +548,22 @@ html, body, .stApp, .stApp *:not([data-testid="stIconMaterial"]):not([class*="ma
 .step { color: var(--slate); font-size: 13px; font-weight: 600; }
 
 /* 사이드바·입력 */
-[data-testid="stSidebar"] { background: var(--surface); border-right: 1px solid var(--line); }
+/* 사이드바: 짙은 남색 */
+[data-testid="stSidebar"] { background: #14243A; border-right: 0; }
 [data-testid="stSidebar"] p, [data-testid="stSidebar"] li { font-size: 14px; }
-.stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] { background: var(--ink); border-color: var(--ink); font-weight: 600; }
-.stButton button[kind="primary"]:hover { background: #2B3A4D; border-color: #2B3A4D; }
+[data-testid="stSidebar"] *:not(input):not(svg):not(path) { color: #D5DDE8; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #8FA0B8 !important; }
+[data-testid="stSidebarNav"] a { border-radius: 8px; }
+[data-testid="stSidebarNav"] a:hover { background: rgba(255,255,255,.06); }
+[data-testid="stSidebarNav"] a[aria-current="page"] { background: rgba(240,162,2,.16); }
+[data-testid="stSidebarNav"] a[aria-current="page"] span { color: #FFFFFF !important; font-weight: 700; }
+[data-testid="stSidebarNavSeparator"] { border-color: rgba(255,255,255,.12) !important; }
+[data-testid="stSidebar"] header span, [data-testid="stSidebarNav"] header span { color: #8FA0B8 !important; }
+[data-testid="stSidebar"] [data-testid="stExpander"] details { border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.03); }
+[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.12) !important; }
+[data-testid="stSidebar"] [data-testid="stProgress"] div[role="progressbar"] > div > div { background: var(--amber) !important; }
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] { background: var(--blue); border-color: var(--blue); font-weight: 650; color: #fff; }
+.stButton button[kind="primary"]:hover { background: #173E71; border-color: #173E71; }
 [data-testid="stExpander"] details { border-radius: 10px; border-color: var(--line); }
 hr { border-color: var(--line) !important; }
 @media (max-width: 640px) { .hero-title { font-size: 34px; } .flow { flex-direction: column; } .flow div { border-right: 0; border-bottom: 1px solid var(--line); } }
@@ -574,8 +592,8 @@ def hero(kicker: str, title: str, accent: str, sub: str):
     )
 
 
-def card(title: str, body: str):
-    st.markdown(f'<div class="card"><h4>{title}</h4><p>{body}</p></div>', unsafe_allow_html=True)
+def card(title: str, body: str, tone: str = ""):
+    st.markdown(f'<div class="card {tone}"><h4>{title}</h4><p>{body}</p></div>', unsafe_allow_html=True)
 
 
 def flow(steps: list):
