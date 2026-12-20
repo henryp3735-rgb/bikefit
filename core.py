@@ -441,34 +441,115 @@ def money_unit() -> str:
 
 
 # ---------------------------------------------------------------- 화면 스타일
+# ---------------------------------------------------------------- 디자인 시스템
+# 아스팔트 잉크 + 석유 블루(데이터) + 중앙선 앰버(이 매물·핵심 강조 한 곳) / 글꼴은 Pretendard 하나
+INK, SLATE, LINE, SURFACE = "#16202C", "#5B6676", "#E3E6EB", "#F6F7F9"
+BLUE, BLUE_SOFT, AMBER = "#1F4E8C", "#9DB4D6", "#F0A202"
+GOOD, BAD = "#2E8B57", "#C44536"
+
+import plotly.graph_objects as _go  # noqa: E402
+import plotly.io as _pio  # noqa: E402
+
+_pio.templates["bikefit"] = _go.layout.Template(layout=dict(
+    font=dict(family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif", size=13, color=INK),
+    colorway=[BLUE, BLUE_SOFT, AMBER, GOOD, BAD, "#8A94A6", "#4F7CBF", "#C9D3E3"],
+    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+    xaxis=dict(gridcolor="#EEF0F3", linecolor=LINE, zerolinecolor=LINE, tickfont=dict(color=SLATE), title_font=dict(color=SLATE)),
+    yaxis=dict(gridcolor="#EEF0F3", linecolor=LINE, zerolinecolor=LINE, tickfont=dict(color=SLATE), title_font=dict(color=SLATE)),
+    legend=dict(font=dict(color=SLATE), bgcolor="rgba(0,0,0,0)"),
+    title=dict(font=dict(size=15, color=INK), x=0, xanchor="left"),
+    hoverlabel=dict(bgcolor="white", bordercolor=LINE, font=dict(color=INK)),
+))
+_pio.templates.default = "plotly_white+bikefit"
+
 CSS = """
 <style>
-.block-container {padding-top: 2.2rem; max-width: 1200px;}
-.hero {background: linear-gradient(135deg,#f5f8ff 0%,#eaf1ff 100%); border:1px solid #dde7fb;
-       border-radius: 18px; padding: 34px 38px; margin-bottom: 22px; position:relative; overflow:hidden;}
-.hero:after {content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px;
-       border-radius:50%; background:rgba(37,99,235,.08);}
-.hero-kicker {color:#2563eb; font-weight:700; font-size:.95rem; letter-spacing:.02em;}
-.hero-title {color:#0f1b3d; font-weight:800; font-size:2.6rem; line-height:1.15; margin:.3rem 0;}
-.hero-title span {color:#2563eb;}
-.hero-sub {color:#3c4a6b; font-size:1.02rem;}
-.card {background:#fff; border:1px solid #e6ebf5; border-radius:14px; padding:18px 20px; height:100%;
-       box-shadow:0 1px 3px rgba(15,27,61,.04);}
-.card h4 {margin:.1rem 0 .4rem 0; color:#0f1b3d; font-size:1.05rem;}
-.card p {color:#4b5878; font-size:.92rem; margin:0;}
-.pill {display:inline-block; padding:3px 10px; border-radius:999px; font-size:.8rem; font-weight:700;}
-.pill-good {background:#e7f8ef; color:#137a46;} .pill-fair {background:#eef3ff; color:#2557c7;}
-.pill-bad {background:#fdecec; color:#b42323;}
-.verdict {border-radius:14px; padding:18px 22px; margin:6px 0 4px 0;}
-.verdict h3 {margin:0 0 4px 0;}
-.v-good {background:#e9f9f0; border:1px solid #bfe9d2;} .v-fair {background:#eef3ff; border:1px solid #cddcff;}
-.v-bad {background:#fdeeee; border:1px solid #f6c9c9;} .v-none {background:#f6f7fb; border:1px solid #e6e8ef;}
-.typecode {font-size:3rem; font-weight:900; letter-spacing:.12em; color:#2563eb; line-height:1;}
-.dimrow {display:flex; align-items:center; gap:10px; margin:8px 0; font-size:.9rem;}
-.dimbar {flex:1; height:12px; background:#eef1f7; border-radius:6px; position:relative; overflow:hidden;}
-.dimfill {position:absolute; top:0; height:100%; background:#2563eb; border-radius:6px;}
-.dimlab {width:92px; color:#3c4a6b;} .dimlab.r {text-align:right;}
-.step {color:#6b7280; font-size:.85rem;}
+@font-face { font-family: "Pretendard Variable"; font-weight: 45 920; font-style: normal; font-display: swap;
+  src: url('/app/static/PretendardVariable.woff2') format('woff2-variations'),
+       url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations'); }
+:root { --ink:#16202C; --slate:#5B6676; --line:#E3E6EB; --surface:#F6F7F9; --blue:#1F4E8C; --amber:#F0A202; }
+html, body, .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button, .stApp td, .stApp th,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6, .stApp [data-testid="stMarkdownContainer"] {
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif !important;
+  font-feature-settings: "tnum";
+}
+.stApp { color: var(--ink); }
+.block-container { padding-top: 2.4rem; max-width: 1180px; }
+.stApp p, .stApp li { font-size: 15.5px; line-height: 1.7; }
+.stApp h1 { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; margin-bottom: .2rem; }
+.stApp h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+.stApp h4 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; margin-top: 1.6rem; }
+.stApp h5 { font-size: 16px; font-weight: 700; }
+[data-testid="stCaptionContainer"], .stApp [data-testid="stCaptionContainer"] p { color: var(--slate); font-size: 13.5px; line-height: 1.6; }
+
+/* 페이지 머리말: 제목 + 한 줄 설명 + 도로 중앙선 */
+.page-head { margin: 0 0 1.6rem 0; }
+.page-head h1 { margin: 0; padding: 0; }
+.page-head p { color: var(--slate); max-width: 68ch; margin: .45rem 0 0 0; }
+.lane { height: 4px; margin: 1.1rem 0 0 0; width: 160px;
+        background: repeating-linear-gradient(90deg, var(--amber) 0 22px, transparent 22px 34px); }
+
+/* 홈 첫 화면 */
+.hero { padding: 1.2rem 0 .4rem 0; margin-bottom: 1.4rem; }
+.hero-title { font-size: 46px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; color: var(--ink); }
+.hero-title small { font-size: 18px; font-weight: 600; color: var(--slate); letter-spacing: 0; margin-left: .6rem; }
+.hero-sub { font-size: 18px; color: #2C3846; max-width: 54ch; margin-top: .9rem; line-height: 1.6; }
+
+/* 지표 */
+[data-testid="stMetric"] { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 12px; }
+[data-testid="stMetricLabel"] p { font-size: 13px !important; color: var(--slate) !important; white-space: normal !important; line-height: 1.35 !important; }
+[data-testid="stMetricLabel"] div { white-space: normal !important; overflow: visible !important; }
+[data-testid="stMetricValue"] { font-size: 25px !important; font-weight: 700 !important; letter-spacing: -0.02em; color: var(--ink); }
+[data-testid="stMetricValue"] div { overflow: visible !important; text-overflow: clip !important; font-size: 26px !important; font-weight: 700 !important; }
+
+/* 탭: 밑줄형 */
+.stTabs [data-baseweb="tab-list"] { gap: 1.6rem; border-bottom: 1px solid var(--line); }
+.stTabs [data-baseweb="tab"] { padding: 10px 0; height: auto; background: transparent; }
+.stTabs [data-baseweb="tab"] p { font-size: 15px; font-weight: 600; color: var(--slate); }
+.stTabs [aria-selected="true"] p { color: var(--ink); }
+.stTabs [data-baseweb="tab-highlight"] { background-color: var(--ink); height: 2px; }
+.stTabs [data-baseweb="tab-panel"] { padding-top: 1.2rem; }
+
+/* 핵심 해석 한 줄 */
+.insight { border-left: 3px solid var(--amber); background: #FFFBF2; padding: 12px 16px; margin: .6rem 0 1rem 0;
+           border-radius: 0 8px 8px 0; font-size: 15px; line-height: 1.65; color: #2C3846; }
+.insight b { color: var(--ink); }
+
+/* 판정 */
+.verdict { border-radius: 10px; padding: 16px 20px; margin: 2px 0 14px 0; border: 1px solid var(--line); background: #fff; }
+.verdict h3 { margin: 0 0 4px 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
+.verdict .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 10px; flex: none; }
+.v-good .dot { background: #2E8B57; } .v-fair .dot { background: #1F4E8C; } .v-bad .dot { background: #C44536; } .v-none .dot { background: #B7BEC8; }
+.v-good { border-left: 4px solid #2E8B57; } .v-fair { border-left: 4px solid #1F4E8C; }
+.v-bad { border-left: 4px solid #C44536; } .v-none { border-left: 4px solid #B7BEC8; }
+
+/* 기능 소개 */
+.card { border-top: 2px solid var(--ink); padding: 14px 2px 6px 2px; height: 100%; }
+.card h4 { margin: 0 0 .35rem 0 !important; font-size: 17px !important; }
+.card p { color: #3B4756; font-size: 14.5px !important; margin: 0; line-height: 1.6; }
+.flow { display: flex; gap: 0; margin: .4rem 0 1rem 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.flow div { flex: 1; padding: 12px 14px; border-right: 1px solid var(--line); background: #fff; }
+.flow div:last-child { border-right: 0; }
+.flow b { display: block; font-size: 14.5px; color: var(--ink); margin-bottom: 2px; }
+.flow span { font-size: 13px; color: var(--slate); line-height: 1.5; display: block; }
+
+/* 라이더 유형 */
+.typecode { font-size: 52px; font-weight: 800; letter-spacing: .08em; color: var(--ink); line-height: 1; }
+.typecode + p, .typename { font-size: 20px; font-weight: 700; }
+.dimrow { display:flex; align-items:center; gap:10px; margin:9px 0; font-size:14px; }
+.dimbar { flex:1; height:10px; background:#EEF0F3; border-radius:5px; position:relative; overflow:hidden; }
+.dimfill { position:absolute; top:0; height:100%; background: var(--blue); border-radius:5px; }
+.dimlab { width:92px; color: var(--slate); } .dimlab.r { text-align:right; }
+.step { color: var(--slate); font-size: 13px; font-weight: 600; }
+
+/* 사이드바·입력 */
+[data-testid="stSidebar"] { background: var(--surface); border-right: 1px solid var(--line); }
+[data-testid="stSidebar"] p, [data-testid="stSidebar"] li { font-size: 14px; }
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] { background: var(--ink); border-color: var(--ink); font-weight: 600; }
+.stButton button[kind="primary"]:hover { background: #2B3A4D; border-color: #2B3A4D; }
+[data-testid="stExpander"] details { border-radius: 10px; border-color: var(--line); }
+hr { border-color: var(--line) !important; }
+@media (max-width: 640px) { .hero-title { font-size: 34px; } .flow { flex-direction: column; } .flow div { border-right: 0; border-bottom: 1px solid var(--line); } }
 </style>
 """
 
@@ -477,11 +558,19 @@ def inject_css():
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+def _md(text: str) -> str:
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+
+
+def insight(text: str):
+    """핵심 해석 한 줄 (st.info 대신)."""
+    st.markdown(f'<div class="insight">{_md(text)}</div>', unsafe_allow_html=True)
+
+
 def hero(kicker: str, title: str, accent: str, sub: str):
     st.markdown(
-        f'<div class="hero"><div class="hero-kicker">{kicker}</div>'
-        f'<div class="hero-title">{title} <span>{accent}</span></div>'
-        f'<div class="hero-sub">{sub}</div></div>',
+        f'<div class="hero"><div class="hero-title">{title}<small>{accent}</small></div>'
+        f'<div class="hero-sub">{sub}</div><div class="lane"></div></div>',
         unsafe_allow_html=True,
     )
 
@@ -490,16 +579,21 @@ def card(title: str, body: str):
     st.markdown(f'<div class="card"><h4>{title}</h4><p>{body}</p></div>', unsafe_allow_html=True)
 
 
+def flow(steps: list):
+    inner = "".join(f"<div><b>{t}</b><span>{d}</span></div>" for t, d in steps)
+    st.markdown(f'<div class="flow">{inner}</div>', unsafe_allow_html=True)
+
+
 def page_header(title: str, role: str):
-    st.title(title)
-    st.caption(role)
+    st.markdown(f'<div class="page-head"><h1>{title}</h1><p>{role}</p><div class="lane"></div></div>',
+                unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- 로그인
 def check_password() -> bool:
     if st.session_state.get("auth"):
         return True
-    hero("AI 중고 오토바이 시세·추천 코치", "BikeFit", "1.0",
+    hero("", "BikeFit", "중고 오토바이 AI 시세 코치",
          "비밀번호를 입력하면 서비스를 이용할 수 있습니다.")
     _, mid, _ = st.columns([1, 1.2, 1])
     with mid:
@@ -516,23 +610,25 @@ def check_password() -> bool:
 
 
 # ---------------------------------------------------------------- 사이드바
+def _currency_controls():
+    cur = st.radio("통화", ["원화(KRW)", "인도 루피(₹)"], horizontal=True, label_visibility="collapsed",
+                   index=0 if currency() == "KRW" else 1)
+    st.session_state["currency"] = "KRW" if cur.startswith("원") else "INR"
+    if st.session_state["currency"] == "KRW":
+        st.session_state["krw_rate"] = st.number_input(
+            "환율 가정 (1루피당 원)", min_value=1.0, max_value=50.0, step=0.5, value=krw_rate(),
+            help="해외 매물 데이터는 인도 루피 기준입니다. 환율은 직접 바꿀 수 있는 가정값입니다.")
+    st.caption("국내 적정가 판별은 항상 원화로 표시됩니다.")
+
+
 def sidebar():
     with st.sidebar:
-        st.markdown("### 🏍️ BikeFit 1.0")
-        st.caption("AI 중고 오토바이 시세·추천 코치")
-        st.divider()
 
-        st.markdown("**표시 통화**")
-        cur = st.radio("통화", ["원화(KRW)", "인도 루피(₹)"], horizontal=True, label_visibility="collapsed",
-                       index=0 if currency() == "KRW" else 1)
-        st.session_state["currency"] = "KRW" if cur.startswith("원") else "INR"
-        if st.session_state["currency"] == "KRW":
-            st.session_state["krw_rate"] = st.number_input(
-                "환율 가정 (1루피당 원)", min_value=1.0, max_value=50.0, step=0.5,
-                value=krw_rate(), help="원 데이터는 인도 루피 기준입니다. 환율은 직접 바꿀 수 있는 가정값입니다.")
+        with st.expander("해외 매물 표시 통화"):
+            _currency_controls()
 
-        st.divider()
-        with st.expander("📂 내 매물 데이터로 분석하기"):
+
+        with st.expander("해외 매물 데이터 바꾸기"):
             st.caption("bike_name, price, kms_driven, owner, age, power (+city, brand) 열이 있는 CSV/XLSX")
             up = st.file_uploader("파일 업로드", type=["csv", "xlsx", "xls"], label_visibility="collapsed")
             if up is not None:
@@ -565,7 +661,7 @@ def sidebar_progress():
         done = sum(d for _, d in steps)
         st.progress(done / len(steps), text=f"{done}/{len(steps)} 단계 완료")
         for label, d in steps:
-            st.markdown(f"{'✅' if d else '⬜'} {label}")
+            st.markdown(f"{'✓' if d else '○'}&nbsp;&nbsp;{label}")
 
 
 
