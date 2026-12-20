@@ -56,6 +56,9 @@ FRIENDLY = [
 ]
 
 SIZE_CC = {"경형": 50, "소형": 100, "중형": 125, "대형": 600}
+# 모델명에 배기량 숫자가 없는 인기 대형 모델의 실제 배기량
+CC_FIX = {"YZF-R3": 321, "YZF-R3A": 321, "MT-03": 321, "TMAX": 560, "YZF-R1": 998, "YZF-R1M": 998, "YZF-R6": 599,
+          "MT07": 689, "MT09A": 890, "METEOR": 349}
 
 
 def norm_key(s) -> str:
@@ -157,6 +160,8 @@ def main(active_csv, dereg_csv, siga_csv):
                 size_class=("size_class", lambda x: x.mode().iloc[0] if len(x.mode()) else None),
                 cc=("cc", "median"), model_year_min=("model_year", "min"), model_year_max=("model_year", "max"))
            .reset_index())
+    cat["cc"] = cat["cc"].fillna(cat["model"].map(CC_FIX))
+    cat["cc_known"] = cat["cc"].notna()
     cat["cc"] = cat["cc"].fillna(cat["size_class"].map(SIZE_CC))
     cat = cat.dropna(subset=["base_price"])
     cat = cat[(cat["registrations"] >= 20) & (cat["brand"] != "기타")].sort_values("registrations", ascending=False)
